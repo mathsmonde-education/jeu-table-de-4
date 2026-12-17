@@ -40,6 +40,29 @@ assets/logo.png          Logo de la chaîne Maths Monde
 assets/sounds/*.wav      Musique (boucle 90 BPM) et effets sonores (générés)
 ```
 
+## Jouer en ligne
+
+À chaque mise à jour de `main`, GitHub Actions compile automatiquement la version Web
+(export « Web » sans threads, compatible GitHub Pages) et la publie sur GitHub Pages :
+
+**https://mathsmonde-education.github.io/jeu-table-de-4/**
+
+Le workflow est défini dans `.github/workflows/export-web.yml`. Pour l'activer la première
+fois : **Settings → Pages → Source : GitHub Actions**.
+
+## Exporter en APK (Android)
+
+1. Dans Godot : **Éditeur → Gérer les modèles d'export** → télécharger les modèles.
+2. **Éditeur → Paramètres de l'éditeur → Export → Android** : laisser Godot installer
+   le SDK Android (Java + SDK Tools) ou pointer vers une installation existante.
+3. **Projet → Exporter** : ajouter le preset **Android**, puis
+   **Installer le modèle de compilation Android** quand Godot le propose.
+4. Créer un keystore de débogage si besoin (Godot propose de le générer dans
+   les options du preset, section *Keystore*).
+5. Brancher le téléphone (USB, **Débogage USB** activé dans les options développeur)
+   ou exporter un APK : **Exporter le projet** → cocher *Export avec débogage* pour tester,
+   puis un keystore de release pour publier.
+
 ## Crédits
 
 - Logo : chaîne YouTube [Maths Monde](https://www.youtube.com/@mathsmondes).
