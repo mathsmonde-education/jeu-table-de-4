@@ -9,12 +9,12 @@ var lives := ThemeMM.MAX_LIVES:
 
 
 func _draw() -> void:
-	var size := 34.0
+	var heart_size := 34.0
 	var gap := 12.0
 	for i in range(ThemeMM.MAX_LIVES):
-		var center := Vector2(size / 2.0 + i * (size + gap), size / 2.0)
+		var center := Vector2(heart_size / 2.0 + i * (heart_size + gap), heart_size / 2.0)
 		var color := ThemeMM.ROUGE_VIE if i < lives else Color(0.35, 0.3, 0.4, 0.5)
-		_draw_heart(center, size * 0.5, color)
+		_draw_heart(center, heart_size * 0.5, color)
 
 
 func _draw_heart(center: Vector2, r: float, color: Color) -> void:

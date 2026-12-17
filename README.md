@@ -28,7 +28,7 @@ Sur Android, exporter depuis Godot (Android Build Templates + APK) pour tester s
 ## Structure
 
 ```
-project.godot            Configuration (portrait 720x1280, moteur mobile)
+project.godot            Configuration (portrait 720x1280, rendu gl_compatibility)
 scenes/main.tscn         Scène principale
 scripts/main.gd          Menu principal + lancement du jeu
 scripts/game.gd          Boucle de jeu, vies, score, entrées tactiles

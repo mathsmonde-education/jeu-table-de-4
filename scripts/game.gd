@@ -186,7 +186,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
 		pressed = true
 		pos = event.position
-	elif event is InputEventScreenDrag and event.dragging:
+	elif event is InputEventScreenDrag:
 		pressed = true
 		pos = event.position
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
