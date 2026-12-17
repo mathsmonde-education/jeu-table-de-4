@@ -23,6 +23,13 @@ jobs:
       - name: Cloner le depot
         uses: actions/checkout@v4
 
+      - name: Installer les modeles d'export
+        run: |
+          mkdir -p /tmp/tpl "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -sL -o /tmp/tpl.tpz https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+          unzip -o -q /tmp/tpl.tpz -d /tmp/tpl
+          mv /tmp/tpl/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+
       - name: Importer les ressources
         run: godot --headless --import
 
