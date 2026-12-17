@@ -26,10 +26,13 @@ var hearts: HeartsHud
 var flash_rect: ColorRect
 var overlay: Control
 var music: AudioStreamPlayer
+var receptors: Array = []
 
 var sfx_hit: AudioStreamPlayer
 var sfx_perfect: AudioStreamPlayer
 var sfx_miss: AudioStreamPlayer
+var _last_tap_time := -1.0
+var _last_tap_lane := -1
 
 
 func _ready() -> void:
@@ -45,6 +48,7 @@ func _build_field() -> void:
 	var bg := ColorRect.new()
 	bg.color = ThemeMM.FOND
 	bg.size = Vector2(ThemeMM.VIEW_W, ThemeMM.VIEW_H)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
 	for lane in range(4):
@@ -52,6 +56,7 @@ func _build_field() -> void:
 		strip.color = ThemeMM.LANE_COLORS[lane].darkened(0.78)
 		strip.position = Vector2(ThemeMM.LANE_W * lane, 0)
 		strip.size = Vector2(ThemeMM.LANE_W, ThemeMM.VIEW_H)
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(strip)
 
 	for i in range(1, 4):
@@ -59,12 +64,14 @@ func _build_field() -> void:
 		sep.color = Color(1, 1, 1, 0.08)
 		sep.position = Vector2(ThemeMM.LANE_W * i - 1.0, 0)
 		sep.size = Vector2(2.0, ThemeMM.VIEW_H)
+		sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(sep)
 
 	var hit_line := ColorRect.new()
 	hit_line.color = Color(1, 1, 1, 0.55)
 	hit_line.position = Vector2(0, ThemeMM.HIT_Y - 2.0)
 	hit_line.size = Vector2(ThemeMM.VIEW_W, 4.0)
+	hit_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hit_line)
 
 	for lane in range(4):
@@ -72,6 +79,7 @@ func _build_field() -> void:
 		receptor.lane = lane
 		receptor.position = Vector2(ThemeMM.LANE_W * (lane + 0.5), ThemeMM.HIT_Y)
 		add_child(receptor)
+		receptors.append(receptor)
 
 	flash_rect = ColorRect.new()
 	flash_rect.color = Color(1, 0.2, 0.3, 0.0)
@@ -181,9 +189,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.dragging:
 		pressed = true
 		pos = event.position
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		pressed = true
+		pos = event.position
 	if pressed:
 		var lane := int(pos.x / ThemeMM.LANE_W)
 		lane = clampi(lane, 0, 3)
+		if lane == _last_tap_lane and song_time - _last_tap_time < 0.05:
+			return
+		_last_tap_lane = lane
+		_last_tap_time = song_time
+		if receptors.size() == 4:
+			receptors[lane].pulse()
 		_try_hit(lane)
 
 
@@ -214,6 +231,25 @@ func _try_hit(lane: int) -> void:
 	best_combo = maxi(best_combo, combo)
 	score_label.text = str(score)
 	combo_label.text = ("Combo %d" % combo) if combo >= 3 else ""
+	_spawn_judge(lane, "Parfait !" if best_dt <= ThemeMM.PERFECT_WINDOW else "Bien",
+			ThemeMM.VERT if best_dt <= ThemeMM.PERFECT_WINDOW else ThemeMM.CYAN)
+
+
+func _spawn_judge(lane: int, text: String, color: Color) -> void:
+	var judge := Label.new()
+	judge.text = text
+	judge.size = Vector2(ThemeMM.LANE_W, 46)
+	judge.position = Vector2(ThemeMM.LANE_W * lane, ThemeMM.HIT_Y - 150.0)
+	judge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	judge.add_theme_font_size_override("font_size", 36)
+	judge.add_theme_color_override("font_color", color)
+	judge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(judge)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(judge, "position:y", judge.position.y - 70.0, 0.5)
+	tw.tween_property(judge, "modulate:a", 0.0, 0.5).set_delay(0.15)
+	tw.chain().tween_callback(judge.queue_free)
 
 
 func _register_miss(note: FallingNote) -> void:
@@ -222,6 +258,7 @@ func _register_miss(note: FallingNote) -> void:
 	combo_label.text = ""
 	note.pop_miss()
 	sfx_miss.play()
+	_spawn_judge(note.lane, "Raté", ThemeMM.ROUGE_VIE)
 	lives -= 1
 	hearts.lives = lives
 	flash_rect.color.a = 0.25
@@ -317,8 +354,23 @@ class ReceptorCircle:
 	extends Node2D
 
 	var lane := 0
+	var _press := 0.0
 
 	func _draw() -> void:
 		var color: Color = ThemeMM.LANE_COLORS[lane]
 		draw_arc(Vector2.ZERO, ThemeMM.NOTE_RADIUS, 0.0, TAU, 48, Color(color.r, color.g, color.b, 0.9), 6.0)
 		draw_arc(Vector2.ZERO, ThemeMM.NOTE_RADIUS + 10.0, 0.0, TAU, 48, Color(1, 1, 1, 0.25), 2.0)
+		if _press > 0.0:
+			draw_circle(Vector2.ZERO, ThemeMM.NOTE_RADIUS, Color(color.r, color.g, color.b, 0.4 * _press))
+			draw_arc(Vector2.ZERO, ThemeMM.NOTE_RADIUS + (1.0 - _press) * 46.0, 0.0, TAU, 48,
+					Color(1, 1, 1, 0.7 * _press), 4.0)
+
+	func pulse() -> void:
+		_press = 1.0
+		queue_redraw()
+		var tw := create_tween()
+		tw.tween_method(_set_press, 1.0, 0.0, 0.25)
+
+	func _set_press(value: float) -> void:
+		_press = value
+		queue_redraw()
