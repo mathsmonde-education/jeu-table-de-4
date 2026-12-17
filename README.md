@@ -65,5 +65,6 @@ fois : **Settings → Pages → Source : GitHub Actions**.
 
 ## Crédits
 
-- Logo : chaîne YouTube [Maths Monde](https://www.youtube.com/@mathsmondes).
-- Musique et sons : générés pour ce projet (boucle libre de droits).
+- Logo : chaîne [Maths Monde](https://www.youtube.com/@mathsmondes) (logo rond officiel).
+- Musique : « Rappeuse de quatre » (fournie par Maths Monde).
+- Effets sonores (parfait / touche / raté) : générés pour ce projet.

@@ -122,7 +122,7 @@ func _build_hud() -> void:
 
 func _build_audio() -> void:
 	music = AudioStreamPlayer.new()
-	music.stream = load("res://assets/sounds/music.wav")
+	music.stream = load("res://assets/sounds/music.mp3")
 	music.volume_db = -8.0
 	music.finished.connect(func() -> void: music.play())
 	add_child(music)
