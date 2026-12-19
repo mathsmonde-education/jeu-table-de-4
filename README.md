@@ -1,20 +1,31 @@
-# Table de 4 — Jeu de rythme Maths Monde
+# Table de 4 — Mission spatiale Maths Monde
 
 Jeu de rythme vertical (style Guitar Hero) fait avec **Godot 4.4**, pour smartphone en portrait,
-pour apprendre la **table de 4**. Identité visuelle de la chaîne [Maths Monde](https://www.youtube.com/@mathsmondes).
+pour apprendre la **table de 4**. Theme espace avec fond parallaxe, fusées et notes-planetes.
+Identité visuelle de la chaîne [Maths Monde](https://www.youtube.com/@mathsmondes).
 
 ## Gameplay
 
 - 4 rangées colorées (rose, violet, bleu, cyan — couleurs de la chaîne).
-- Des notes musicales descendent de l'écran ; appuie sur la rangée au bon moment,
-  quand la note atteint la ligne en bas.
+- Des notes-planetes descendent de l'écran (traînée, reflet, ombre, certaines avec anneau) ;
+  appuie sur la rangée au bon moment, quand la note atteint la ligne en bas.
 - Les notes arrivent par groupes en suivant la table de 4. Pour chaque multiplication `4 x n` :
   1. **4 notes** (le « 4 » de la multiplication),
   2. **n notes** (le multiplicateur),
   3. **4 x n notes** (le résultat, affiché sur chaque note).
-- Avant chaque série, une bannière affiche `4 x n = ?`, puis la réponse quand le groupe du résultat arrive.
-- **Système de vies** : 3 cœurs ; chaque note ratée en retire un. À zéro, c'est perdu.
-- Score, combo, écran de fin avec récapitulatif de toute la table.
+- Le calcul en cours s'affiche en grand en haut de l'écran : `4 x n = ?` puis la réponse.
+- **3 missions (difficultés)** : Facile (5 vies, chute lente), Normal (3 vies), Difficile (2 vies, chute rapide).
+- **Système de vies** : chaque note ratée retire un cœur. À zéro, la fusée retombe...
+- Victoire : la fusée décolle et toute la table défile !
+
+## Theme espace
+
+- Fond spatial en **3 couches parallaxe** (étoiles, nébuleuses, galaxies, planètes) générées
+  dans `assets/background/`, défilant vers le haut à trois vitesses.
+- Polices **Orbitron** (titres, calculs) et **Chakra Petch** (interface), licence OFL.
+- Couleurs complémentaires (orange `#ff9e40`, jaune `#ffd166`, vert `#2ddb8a`) en accents.
+- Le **logo est cliquable** : il ouvre la chaîne YouTube de Maths Monde.
+- Boutons avec reflet, liseré lumineux, ombre, son et animation de clic.
 
 ## Lancer le projet
 
@@ -30,14 +41,19 @@ Sur Android, exporter depuis Godot (Android Build Templates + APK) pour tester s
 ```
 project.godot            Configuration (portrait 720x1280, rendu gl_compatibility)
 scenes/main.tscn         Scène principale
-scripts/main.gd          Menu principal + lancement du jeu
-scripts/game.gd          Boucle de jeu, vies, score, entrées tactiles
+scripts/main.gd          Menu principal espace + lancement du jeu
+scripts/game.gd          Boucle de jeu, difficultés, vies, score, entrées tactiles
 scripts/table_quatre_chart.gd  Génération de la partition (groupes 4 / n / 4xn)
-scripts/falling_note.gd  Note qui descend (dessin, animations de touche)
+scripts/falling_note.gd  Note-planète (traînée, anneau, reflet, ombre)
+scripts/space_background.gd  Fond spatial parallaxe (3 couches)
+scripts/fancy_button.gd  Boutons avec épaisseur (reflet, liseré, ombre, son, animation)
+scripts/rocket.gd        Fusée dessinée (décollage victoire / chute défaite)
 scripts/hearts_hud.gd    Affichage des vies (cœurs)
-scripts/theme_mm.gd      Couleurs et constantes Maths Monde
-assets/logo.png          Logo de la chaîne Maths Monde
-assets/sounds/*.wav      Musique (boucle 90 BPM) et effets sonores (générés)
+scripts/theme_mm.gd      Couleurs, polices, difficultés, constantes
+assets/logo.png          Logo rond de la chaîne Maths Monde
+assets/background/*.png  Couches du fond spatial (générées)
+assets/fonts/*.ttf       Orbitron + Chakra Petch (licence OFL)
+assets/sounds/           Musique « Rappeuse de quatre » + effets sonores
 ```
 
 ## Jouer en ligne

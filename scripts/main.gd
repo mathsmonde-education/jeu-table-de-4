@@ -1,12 +1,17 @@
 extends Node
-## Point d'entree : menu principal et lancement du jeu.
+## Point d'entree : menu principal espace et lancement du jeu.
 
 const LOGO := preload("res://assets/logo.png")
 
 var menu: Control
+var _sfx_pop: AudioStreamPlayer
+var _logo: TextureRect
 
 
 func _ready() -> void:
+	_sfx_pop = AudioStreamPlayer.new()
+	_sfx_pop.stream = load("res://assets/sounds/pop.wav")
+	add_child(_sfx_pop)
 	_show_menu()
 
 
@@ -17,88 +22,114 @@ func _show_menu() -> void:
 	menu.size = Vector2(ThemeMM.VIEW_W, ThemeMM.VIEW_H)
 	add_child(menu)
 
-	var bg := ColorRect.new()
-	bg.color = ThemeMM.FOND
-	bg.size = menu.size
+	var bg := SpaceBackground.new()
 	menu.add_child(bg)
 
-	var glow := ColorRect.new()
-	glow.color = Color(ThemeMM.VIOLET.r, ThemeMM.VIOLET.g, ThemeMM.VIOLET.b, 0.18)
-	glow.position = Vector2(0, 0)
-	glow.size = Vector2(ThemeMM.VIEW_W, 560)
-	menu.add_child(glow)
+	var veil := ColorRect.new()
+	veil.color = Color(0.06, 0.0, 0.1, 0.35)
+	veil.size = menu.size
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(veil)
 
-	var logo := TextureRect.new()
-	logo.texture = LOGO
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.position = Vector2((ThemeMM.VIEW_W - 320.0) / 2.0, 70)
-	logo.size = Vector2(320, 320)
-	menu.add_child(logo)
+	_logo = TextureRect.new()
+	_logo.texture = LOGO
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_logo.position = Vector2((ThemeMM.VIEW_W - 300.0) / 2.0, 60)
+	_logo.size = Vector2(300, 300)
+	_logo.pivot_offset = Vector2(150, 150)
+	_logo.mouse_filter = Control.MOUSE_FILTER_STOP
+	_logo.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_logo.gui_input.connect(_on_logo_input)
+	menu.add_child(_logo)
+
+	var tw_pop := create_tween()
+	_logo.scale = Vector2(0.0, 0.0)
+	tw_pop.tween_callback(_sfx_pop.play)
+	tw_pop.tween_property(_logo, "scale", Vector2.ONE, 0.7) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var tw_float := create_tween()
+	tw_float.set_loops()
+	tw_float.tween_interval(0.8)
+	tw_float.tween_property(_logo, "position:y", 72.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw_float.tween_property(_logo, "position:y", 60.0, 1.4).set_trans(Tween.TRANS_SINE)
 
 	var title := Label.new()
-	title.text = "La table de 4"
-	title.position = Vector2(0, 420)
-	title.size = Vector2(ThemeMM.VIEW_W, 90)
+	title.text = "LA TABLE DE 4"
+	title.position = Vector2(0, 396)
+	title.size = Vector2(ThemeMM.VIEW_W, 80)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 72)
+	title.add_theme_font_override("font", ThemeMM.FONT_TITRE)
+	title.add_theme_font_size_override("font_size", 60)
 	title.add_theme_color_override("font_color", ThemeMM.BLANC)
+	title.add_theme_color_override("font_outline_color", ThemeMM.VIOLET)
+	title.add_theme_constant_override("outline_size", 12)
+	title.pivot_offset = Vector2(ThemeMM.VIEW_W / 2.0, 40)
 	menu.add_child(title)
+	var tw_title := create_tween()
+	tw_title.set_loops()
+	tw_title.tween_property(title, "scale", Vector2(1.05, 1.05), 1.1).set_trans(Tween.TRANS_SINE)
+	tw_title.tween_property(title, "scale", Vector2.ONE, 1.1).set_trans(Tween.TRANS_SINE)
 
 	var subtitle := Label.new()
-	subtitle.text = "Jeu de rythme - Maths Monde"
-	subtitle.position = Vector2(0, 510)
+	subtitle.text = "Mission spatiale - Maths Monde"
+	subtitle.position = Vector2(0, 476)
 	subtitle.size = Vector2(ThemeMM.VIEW_W, 44)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 32)
+	subtitle.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
+	subtitle.add_theme_font_size_override("font_size", 30)
 	subtitle.add_theme_color_override("font_color", ThemeMM.CYAN)
 	menu.add_child(subtitle)
 
 	var rules := Label.new()
-	rules.text = "Les notes descendent en 3 groupes :\n4 notes, puis n notes, puis le resultat.\nTouche la note quand elle atteint la ligne !\n3 coeurs : chaque note ratee en coute un."
-	rules.position = Vector2(0, 610)
-	rules.size = Vector2(ThemeMM.VIEW_W, 200)
+	rules.text = "Les notes-planetes descendent : 4 notes, puis n, puis le resultat.\nTouche-les quand elles atteignent la ligne !\nTouche le logo pour visiter la chaine YouTube !"
+	rules.position = Vector2(0, 560)
+	rules.size = Vector2(ThemeMM.VIEW_W, 140)
 	rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rules.add_theme_font_size_override("font_size", 30)
+	rules.add_theme_font_override("font", ThemeMM.FONT_UI)
+	rules.add_theme_font_size_override("font_size", 25)
 	rules.add_theme_color_override("font_color", ThemeMM.BLANC)
 	menu.add_child(rules)
 
-	var play := _make_button("Jouer", ThemeMM.ROSE, Vector2(110, 880))
-	play.pressed.connect(_start_game)
-	menu.add_child(play)
+	var choix := Label.new()
+	choix.text = "CHOISIS TA MISSION"
+	choix.position = Vector2(0, 726)
+	choix.size = Vector2(ThemeMM.VIEW_W, 40)
+	choix.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	choix.add_theme_font_override("font", ThemeMM.FONT_TITRE)
+	choix.add_theme_font_size_override("font_size", 26)
+	choix.add_theme_color_override("font_color", ThemeMM.JAUNE)
+	menu.add_child(choix)
 
-	var lanes := Label.new()
-	lanes.text = "*  *  *  *"
-	lanes.position = Vector2(0, 1050)
-	lanes.size = Vector2(ThemeMM.VIEW_W, 60)
-	lanes.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lanes.add_theme_font_size_override("font_size", 56)
-	menu.add_child(lanes)
-	lanes.add_theme_color_override("font_color", ThemeMM.ROSE)
+	var defs := [
+		["facile", Vector2(110, 790), Vector2(500, 96)],
+		["normal", Vector2(110, 906), Vector2(500, 96)],
+		["difficile", Vector2(110, 1022), Vector2(500, 96)],
+	]
+	for d in defs:
+		var cfg: Dictionary = ThemeMM.DIFFICULTES[d[0]]
+		var b := FancyButton.create(cfg["libelle"], cfg["couleur"], d[1], d[2], 44)
+		var diff: String = d[0]
+		b.pressed.connect(func() -> void: _start_game(diff))
+		b.pulse_glow()
+		menu.add_child(b)
 
 
-func _start_game() -> void:
+func _on_logo_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_sfx_pop.play()
+		var tw := create_tween()
+		tw.tween_property(_logo, "scale", Vector2(1.15, 1.15), 0.1)
+		tw.tween_property(_logo, "scale", Vector2.ONE, 0.2) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		OS.shell_open(ThemeMM.YT_URL)
+
+
+func _start_game(difficulty: String) -> void:
 	if is_instance_valid(menu):
 		menu.queue_free()
 	var game := Game.new()
+	game.difficulty = difficulty
 	game.exit_to_menu.connect(_show_menu)
 	game.replay_requested.connect(_start_game)
 	add_child(game)
-
-
-func _make_button(text: String, color: Color, pos: Vector2) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.position = pos
-	b.size = Vector2(500, 96)
-	b.add_theme_font_size_override("font_size", 44)
-	b.add_theme_color_override("font_color", ThemeMM.BLANC)
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(24)
-	b.add_theme_stylebox_override("normal", style)
-	var style_hover := style.duplicate()
-	style_hover.bg_color = color.lightened(0.15)
-	b.add_theme_stylebox_override("hover", style_hover)
-	b.add_theme_stylebox_override("pressed", style_hover)
-	return b
