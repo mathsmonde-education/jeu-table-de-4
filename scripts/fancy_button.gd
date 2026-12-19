@@ -46,7 +46,7 @@ func _ready() -> void:
 	var gtex := GradientTexture2D.new()
 	gtex.gradient = grad
 	gtex.fill_from = Vector2(0, 0)
-	gtex.fill_to = Vector2(0, 1)
+	gtex.fill_to = Vector2(1, 1)
 	_gloss.texture = gtex
 	_gloss.position = Vector2(8, 6)
 	_gloss.size = Vector2(size.x - 16, size.y * 0.44)
@@ -55,6 +55,7 @@ func _ready() -> void:
 
 	_sfx = AudioStreamPlayer.new()
 	_sfx.stream = load("res://assets/sounds/click.wav")
+	_sfx.volume_db = -12.0
 	add_child(_sfx)
 
 	connect("pressed", _on_pressed)
@@ -69,7 +70,7 @@ func _make_style(lighten: float) -> StyleBoxFlat:
 	style.border_color = Color(1, 1, 1, 0.35)
 	style.shadow_color = Color(0, 0, 0, 0.45)
 	style.shadow_size = 10
-	style.shadow_offset = Vector2(0, 5)
+	style.shadow_offset = Vector2(4, 6)
 	style.content_margin_top = 10
 	style.content_margin_bottom = 10
 	return style

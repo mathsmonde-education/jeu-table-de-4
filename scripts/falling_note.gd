@@ -67,9 +67,9 @@ func _draw() -> void:
 	# Ombre portee (epaisseur)
 	draw_circle(Vector2(6.0, 11.0), r + 6.0, Color(0, 0, 0, 0.32 * alpha))
 
-	# Anneau de planete
+	# Anneau de planete, incline a 45 degres
 	if has_ring:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.34))
+		draw_set_transform(Vector2.ZERO, -PI / 4.0, Vector2(1.0, 0.34))
 		draw_arc(Vector2.ZERO, r * 1.5, 0.0, TAU, 48, Color(1, 1, 1, 0.5 * alpha), 7.0)
 		draw_arc(Vector2.ZERO, r * 1.5, 0.0, TAU, 48, Color(color.r, color.g, color.b, 0.75 * alpha), 4.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -79,7 +79,7 @@ func _draw() -> void:
 
 	# Moitie avant de l'anneau, devant la planete
 	if has_ring:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.34))
+		draw_set_transform(Vector2.ZERO, -PI / 4.0, Vector2(1.0, 0.34))
 		draw_arc(Vector2.ZERO, r * 1.5, 0.0, PI, 48, Color(1, 1, 1, 0.55 * alpha), 7.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
