@@ -29,11 +29,14 @@ var hearts: HeartsHud
 var flash_rect: ColorRect
 var overlay: Control
 var music: AudioStreamPlayer
+var music_tracks := ["res://assets/sounds/music.mp3", "res://assets/sounds/chill.mp3"]
+var music_index := 0
 var receptors: Array = []
 
 var sfx_hit: AudioStreamPlayer
 var sfx_perfect: AudioStreamPlayer
-var sfx_miss: AudioStreamPlayer
+var sfx_bien: AudioStreamPlayer
+var sfx_rate: AudioStreamPlayer
 var _last_tap_time := -1.0
 var _last_tap_lane := -1
 
@@ -138,9 +141,9 @@ func _build_hud() -> void:
 
 func _build_audio() -> void:
 	music = AudioStreamPlayer.new()
-	music.stream = load("res://assets/sounds/music.mp3")
+	music.stream = load(music_tracks[music_index])
 	music.volume_db = -6.0
-	music.finished.connect(func() -> void: music.play())
+	music.finished.connect(_next_music_track)
 	add_child(music)
 
 	sfx_hit = AudioStreamPlayer.new()
@@ -153,10 +156,22 @@ func _build_audio() -> void:
 	sfx_perfect.volume_db = -10.0
 	add_child(sfx_perfect)
 
-	sfx_miss = AudioStreamPlayer.new()
-	sfx_miss.stream = load("res://assets/sounds/miss.wav")
-	sfx_miss.volume_db = -10.0
-	add_child(sfx_miss)
+	sfx_bien = AudioStreamPlayer.new()
+	sfx_bien.stream = load("res://assets/sounds/bien.wav")
+	sfx_bien.volume_db = -8.0
+	add_child(sfx_bien)
+
+	sfx_rate = AudioStreamPlayer.new()
+	sfx_rate.stream = load("res://assets/sounds/rate.wav")
+	sfx_rate.volume_db = -8.0
+	add_child(sfx_rate)
+
+
+func _next_music_track() -> void:
+	music_index = (music_index + 1) % music_tracks.size()
+	music.stream = load(music_tracks[music_index])
+	if playing:
+		music.play()
 
 
 func _process(delta: float) -> void:
@@ -190,7 +205,7 @@ func _process(delta: float) -> void:
 func _show_banner(item: Dictionary) -> void:
 	var n: int = item["n"]
 	if item["kind"] == "question":
-		banner_label.text = "4 x %d = ?" % n
+		banner_label.text = "4 x %d =" % n
 		banner_label.add_theme_color_override("font_color", ThemeMM.BLANC)
 	else:
 		banner_label.text = "4 x %d = %s" % [n, item["label"]]
@@ -250,7 +265,7 @@ func _try_hit(lane: int) -> void:
 		combo += 1
 		good_count += 1
 		best.pop_success()
-		sfx_hit.play()
+		sfx_bien.play()
 	best_combo = maxi(best_combo, combo)
 	score_label.text = str(score)
 	combo_label.text = ("Combo %d" % combo) if combo >= 3 else ""
@@ -283,7 +298,7 @@ func _register_miss(note: FallingNote) -> void:
 	combo = 0
 	combo_label.text = ""
 	note.pop_miss()
-	sfx_miss.play()
+	sfx_rate.play()
 	_spawn_judge(note.lane, "Raté", ThemeMM.ROUGE_VIE)
 	lives -= 1
 	hearts.lives = lives
@@ -297,6 +312,8 @@ func _register_miss(note: FallingNote) -> void:
 func _finish(win: bool) -> void:
 	playing = false
 	music.stop()
+	banner_label.text = ""
+	combo_label.text = ""
 	_show_overlay(win)
 
 
@@ -311,8 +328,8 @@ func _show_overlay(win: bool) -> void:
 	overlay.add_child(dim)
 
 	var rocket := Rocket.new()
-	rocket.position = Vector2(ThemeMM.VIEW_W / 2.0, 430)
-	rocket.scale = Vector2(1.7, 1.7)
+	rocket.position = Vector2(ThemeMM.VIEW_W / 2.0, 380)
+	rocket.scale = Vector2(1.3, 1.3)
 	overlay.add_child(rocket)
 
 	var title := Label.new()
@@ -339,21 +356,24 @@ func _show_overlay(win: bool) -> void:
 	stats.text = "Score : %d\nCombo max : %d\nParfaites : %d   Bien : %d   Ratees : %d" % [
 		score, best_combo, perfect_count, good_count, miss_count,
 	]
-	stats.position = Vector2(0, 640)
-	stats.size = Vector2(ThemeMM.VIEW_W, 170)
+	stats.position = Vector2(0, 510)
+	stats.size = Vector2(ThemeMM.VIEW_W, 150)
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
-	stats.add_theme_font_size_override("font_size", 34)
+	stats.add_theme_font_size_override("font_size", 30)
 	stats.add_theme_color_override("font_color", ThemeMM.CYAN)
 	stats.add_theme_color_override("font_outline_color", ThemeMM.FOND)
 	stats.add_theme_constant_override("outline_size", 8)
 	overlay.add_child(stats)
 
+	if score > 0:
+		_add_score_entry(overlay)
+
 	if win:
 		_add_recap_columns(overlay)
 
 	var replay := FancyButton.create("Rejouer", ThemeMM.ROSE,
-			Vector2(110, 1010), Vector2(500, 92))
+			Vector2(110, 984), Vector2(500, 92))
 	replay.pressed.connect(func() -> void:
 		replay_requested.emit(difficulty)
 		queue_free()
@@ -361,7 +381,7 @@ func _show_overlay(win: bool) -> void:
 	overlay.add_child(replay)
 
 	var menu := FancyButton.create("Menu", ThemeMM.VIOLET,
-			Vector2(110, 1120), Vector2(500, 92))
+			Vector2(110, 1094), Vector2(500, 92))
 	menu.pressed.connect(func() -> void:
 		exit_to_menu.emit()
 		queue_free()
@@ -378,6 +398,50 @@ func _show_overlay(win: bool) -> void:
 		tw_rocket.tween_callback(rocket.fall)
 
 
+func _add_score_entry(overlay: Control) -> void:
+	var saved := {"done": false}
+	var row_label := Label.new()
+	row_label.text = "Ton nom pour le classement :"
+	row_label.position = Vector2(0, 668)
+	row_label.size = Vector2(ThemeMM.VIEW_W, 40)
+	row_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row_label.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
+	row_label.add_theme_font_size_override("font_size", 26)
+	row_label.add_theme_color_override("font_color", ThemeMM.BLANC)
+	row_label.add_theme_color_override("font_outline_color", ThemeMM.FOND)
+	row_label.add_theme_constant_override("outline_size", 6)
+	overlay.add_child(row_label)
+
+	var name_edit := LineEdit.new()
+	name_edit.text = ScoreManager.last_pseudo()
+	name_edit.placeholder_text = "Pseudo"
+	name_edit.max_length = 12
+	name_edit.position = Vector2(110, 712)
+	name_edit.size = Vector2(330, 80)
+	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
+	name_edit.add_theme_font_size_override("font_size", 34)
+	name_edit.add_theme_color_override("font_color", ThemeMM.BLANC)
+	name_edit.add_theme_color_override("font_placeholder_color", Color(1, 1, 1, 0.35))
+	overlay.add_child(name_edit)
+
+	var ok := FancyButton.create("OK", ThemeMM.CYAN,
+			Vector2(460, 712), Vector2(150, 80))
+
+	var confirm := func() -> void:
+		if saved["done"]:
+			return
+		saved["done"] = true
+		ScoreManager.save_score(name_edit.text, score, difficulty)
+		ok.text = "Enregistre !"
+		ok.disabled = true
+		ok.modulate = Color(0.6, 0.6, 0.6)
+		name_edit.editable = false
+		name_edit.release_focus()
+	ok.connect("pressed", confirm)
+	overlay.add_child(ok)
+
+
 func _add_recap_columns(overlay: Control) -> void:
 	var left := ""
 	var right := ""
@@ -390,11 +454,11 @@ func _add_recap_columns(overlay: Control) -> void:
 	for i in range(2):
 		var col := Label.new()
 		col.text = (left if i == 0 else right).strip_edges()
-		col.position = Vector2(i * 360.0, 810)
-		col.size = Vector2(360, 190)
+		col.position = Vector2(i * 360.0, 800)
+		col.size = Vector2(360, 168)
 		col.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
-		col.add_theme_font_size_override("font_size", 27)
+		col.add_theme_font_size_override("font_size", 24)
 		col.add_theme_color_override("font_color", ThemeMM.BLANC)
 		col.add_theme_color_override("font_outline_color", ThemeMM.FOND)
 		col.add_theme_constant_override("outline_size", 6)

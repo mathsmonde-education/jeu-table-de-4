@@ -53,7 +53,7 @@ scripts/theme_mm.gd      Couleurs, polices, difficultés, constantes
 assets/logo.png          Logo rond de la chaîne Maths Monde
 assets/background/*.png  Couches du fond spatial (générées)
 assets/fonts/*.ttf       Orbitron + Chakra Petch (licence OFL)
-assets/sounds/           Musique « Rappeuse de quatre » + effets sonores
+assets/sounds/           Musiques « Rappeuse de quatre » et « Chill » + effets sonores
 ```
 
 ## Jouer en ligne
@@ -82,5 +82,5 @@ fois : **Settings → Pages → Source : GitHub Actions**.
 ## Crédits
 
 - Logo : chaîne [Maths Monde](https://www.youtube.com/@mathsmondes) (logo rond officiel).
-- Musique : « Rappeuse de quatre » (fournie par Maths Monde).
+- Musiques : « Rappeuse de quatre » et « Chill » (fournies par Maths Monde).
 - Effets sonores (parfait / touche / raté) : générés pour ce projet.
