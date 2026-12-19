@@ -43,12 +43,12 @@ func _show_menu() -> void:
 	_logo.gui_input.connect(_on_logo_input)
 	menu.add_child(_logo)
 
-	var tw_pop := create_tween()
+	var tw_pop := _logo.create_tween()
 	_logo.scale = Vector2(0.0, 0.0)
 	tw_pop.tween_callback(_sfx_pop.play)
 	tw_pop.tween_property(_logo, "scale", Vector2.ONE, 0.7) \
 			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	var tw_float := create_tween()
+	var tw_float := _logo.create_tween()
 	tw_float.set_loops()
 	tw_float.tween_interval(0.8)
 	tw_float.tween_property(_logo, "position:y", 72.0, 1.4).set_trans(Tween.TRANS_SINE)
@@ -66,7 +66,7 @@ func _show_menu() -> void:
 	title.add_theme_constant_override("outline_size", 12)
 	title.pivot_offset = Vector2(ThemeMM.VIEW_W / 2.0, 40)
 	menu.add_child(title)
-	var tw_title := create_tween()
+	var tw_title := title.create_tween()
 	tw_title.set_loops()
 	tw_title.tween_property(title, "scale", Vector2(1.05, 1.05), 1.1).set_trans(Tween.TRANS_SINE)
 	tw_title.tween_property(title, "scale", Vector2.ONE, 1.1).set_trans(Tween.TRANS_SINE)
@@ -82,7 +82,7 @@ func _show_menu() -> void:
 	menu.add_child(subtitle)
 
 	var rules := Label.new()
-	rules.text = "Les notes-planetes descendent : 4 notes, puis n, puis le resultat.\nTouche-les quand elles atteignent la ligne !\nTouche le logo pour visiter la chaine YouTube !"
+	rules.text = "Les notes-planetes descendent avec les nombres de la table !\nTouche-les quand elles atteignent la ligne !\nTouche le logo pour visiter la chaine YouTube !"
 	rules.position = Vector2(0, 560)
 	rules.size = Vector2(ThemeMM.VIEW_W, 140)
 	rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -98,7 +98,7 @@ func _show_menu() -> void:
 	choix.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	choix.add_theme_font_override("font", ThemeMM.FONT_TITRE)
 	choix.add_theme_font_size_override("font_size", 26)
-	choix.add_theme_color_override("font_color", ThemeMM.JAUNE)
+	choix.add_theme_color_override("font_color", ThemeMM.CYAN)
 	menu.add_child(choix)
 
 	var defs := [
@@ -126,10 +126,15 @@ func _on_logo_input(event: InputEvent) -> void:
 
 
 func _start_game(difficulty: String) -> void:
+	call_deferred("_do_start_game", difficulty)
+
+
+func _do_start_game(difficulty: String) -> void:
 	if is_instance_valid(menu):
 		menu.queue_free()
+	menu = null
 	var game := Game.new()
 	game.difficulty = difficulty
 	game.exit_to_menu.connect(_show_menu)
-	game.replay_requested.connect(_start_game)
+	game.replay_requested.connect(_do_start_game)
 	add_child(game)

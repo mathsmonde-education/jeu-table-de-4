@@ -303,12 +303,13 @@ func _show_overlay(win: bool) -> void:
 	add_child(overlay)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.0, 0.05, 0.82)
+	dim.color = Color(0.02, 0.0, 0.05, 0.62)
 	dim.size = overlay.size
 	overlay.add_child(dim)
 
 	var rocket := Rocket.new()
-	rocket.position = Vector2(ThemeMM.VIEW_W / 2.0, 420)
+	rocket.position = Vector2(ThemeMM.VIEW_W / 2.0, 430)
+	rocket.scale = Vector2(1.7, 1.7)
 	overlay.add_child(rocket)
 
 	var title := Label.new()

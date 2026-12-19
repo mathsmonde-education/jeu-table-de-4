@@ -59,7 +59,7 @@ func _draw() -> void:
 		var inner := PackedVector2Array([
 			Vector2(-fw * 0.5, 30), Vector2(fw * 0.5, 30), Vector2(0, 30 + flame_len * 0.6),
 		])
-		draw_colored_polygon(inner, ThemeMM.JAUNE)
+		draw_colored_polygon(inner, ThemeMM.ORANGE_CLAIR)
 
 	_draw_rocket_shape(body, shade)
 
