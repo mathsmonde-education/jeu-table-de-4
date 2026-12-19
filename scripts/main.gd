@@ -5,6 +5,7 @@ const LOGO := preload("res://assets/logo.png")
 
 var menu: Control
 var _sfx_pop: AudioStreamPlayer
+var _logo_holder: Control
 var _logo: TextureRect
 
 
@@ -32,28 +33,31 @@ func _show_menu() -> void:
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(veil)
 
-	_logo = TextureRect.new()
-	_logo.texture = LOGO
-	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_logo.position = Vector2((ThemeMM.VIEW_W - 300.0) / 2.0, 60)
-	_logo.size = Vector2(300, 300)
-	_logo.pivot_offset = Vector2(150, 150)
-	_logo.mouse_filter = Control.MOUSE_FILTER_STOP
-	_logo.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_logo.gui_input.connect(_on_logo_input)
-	menu.add_child(_logo)
+	_logo_holder = Control.new()
+	_logo_holder.position = Vector2((ThemeMM.VIEW_W - 300.0) / 2.0, 60)
+	_logo_holder.size = Vector2(300, 300)
+	_logo_holder.pivot_offset = Vector2(150, 150)
+	_logo_holder.mouse_filter = Control.MOUSE_FILTER_STOP
+	_logo_holder.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_logo_holder.gui_input.connect(_on_logo_input)
+	menu.add_child(_logo_holder)
 
-	var tw_pop := _logo.create_tween()
-	_logo.scale = Vector2(0.0, 0.0)
+	var shadow := _make_logo_layer(Vector2(9, 11), Color(0.0, 0.0, 0.0, 0.4))
+	shadow.show_behind_parent = true
+	var shine := _make_logo_layer(Vector2(-4, -4), Color(1.0, 1.0, 1.0, 0.35))
+	shine.show_behind_parent = true
+	_logo = _make_logo_layer(Vector2.ZERO, Color.WHITE)
+
+	var tw_pop := _logo_holder.create_tween()
+	_logo_holder.scale = Vector2(0.0, 0.0)
 	tw_pop.tween_callback(_sfx_pop.play)
-	tw_pop.tween_property(_logo, "scale", Vector2.ONE, 0.7) \
+	tw_pop.tween_property(_logo_holder, "scale", Vector2.ONE, 0.7) \
 			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	var tw_float := _logo.create_tween()
+	var tw_float := _logo_holder.create_tween()
 	tw_float.set_loops()
 	tw_float.tween_interval(0.8)
-	tw_float.tween_property(_logo, "position:y", 72.0, 1.4).set_trans(Tween.TRANS_SINE)
-	tw_float.tween_property(_logo, "position:y", 60.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw_float.tween_property(_logo_holder, "position:y", 72.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw_float.tween_property(_logo_holder, "position:y", 60.0, 1.4).set_trans(Tween.TRANS_SINE)
 
 	var title := Label.new()
 	title.text = "LA TABLE DE 4"
@@ -103,9 +107,9 @@ func _show_menu() -> void:
 	menu.add_child(choix)
 
 	var defs := [
-		["facile", Vector2(110, 790), Vector2(500, 96)],
-		["normal", Vector2(110, 906), Vector2(500, 96)],
-		["difficile", Vector2(110, 1022), Vector2(500, 96)],
+		["facile", Vector2(110, 764), Vector2(500, 96)],
+		["normal", Vector2(110, 874), Vector2(500, 96)],
+		["difficile", Vector2(110, 984), Vector2(500, 96)],
 	]
 	for d in defs:
 		var cfg: Dictionary = ThemeMM.DIFFICULTES[d[0]]
@@ -115,13 +119,62 @@ func _show_menu() -> void:
 		b.pulse_glow()
 		menu.add_child(b)
 
+	_add_top_scores(menu)
+
+
+func _add_top_scores(menu: Control) -> void:
+	var scores := ScoreManager.best_scores()
+	var board := Label.new()
+	board.text = "CLASSEMENT DES ASTRONAUTES"
+	board.position = Vector2(0, 1092)
+	board.size = Vector2(ThemeMM.VIEW_W, 36)
+	board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	board.add_theme_font_override("font", ThemeMM.FONT_TITRE)
+	board.add_theme_font_size_override("font_size", 24)
+	board.add_theme_color_override("font_color", ThemeMM.CYAN)
+	board.add_theme_color_override("font_outline_color", ThemeMM.FOND)
+	board.add_theme_constant_override("outline_size", 8)
+	menu.add_child(board)
+
+	var lines := ""
+	if scores.is_empty():
+		lines = "Aucun score pour l'instant...\nLance une mission et inscris ton nom !"
+	else:
+		for i in range(mini(5, scores.size())):
+			var s: Dictionary = scores[i]
+			lines += "%d. %s - %d pts (%s)\n" % [i + 1, s.get("pseudo", "?"), s.get("score", 0), s.get("diff", "?")]
+	var list := Label.new()
+	list.text = lines.strip_edges()
+	list.position = Vector2(0, 1132)
+	list.size = Vector2(ThemeMM.VIEW_W, 132)
+	list.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	list.add_theme_font_override("font", ThemeMM.FONT_UI_BOLD)
+	list.add_theme_font_size_override("font_size", 21)
+	list.add_theme_color_override("font_color", ThemeMM.BLANC)
+	list.add_theme_color_override("font_outline_color", ThemeMM.FOND)
+	list.add_theme_constant_override("outline_size", 6)
+	menu.add_child(list)
+
+
+func _make_logo_layer(offset: Vector2, tint: Color) -> TextureRect:
+	var layer := TextureRect.new()
+	layer.texture = LOGO
+	layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	layer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	layer.position = offset
+	layer.size = Vector2(300, 300)
+	layer.modulate = tint
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_logo_holder.add_child(layer)
+	return layer
+
 
 func _on_logo_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_sfx_pop.play()
 		var tw := create_tween()
-		tw.tween_property(_logo, "scale", Vector2(1.15, 1.15), 0.1)
-		tw.tween_property(_logo, "scale", Vector2.ONE, 0.2) \
+		tw.tween_property(_logo_holder, "scale", Vector2(1.15, 1.15), 0.1)
+		tw.tween_property(_logo_holder, "scale", Vector2.ONE, 0.2) \
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		OS.shell_open(ThemeMM.YT_URL)
 
