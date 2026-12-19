@@ -11,6 +11,7 @@ var _logo: TextureRect
 func _ready() -> void:
 	_sfx_pop = AudioStreamPlayer.new()
 	_sfx_pop.stream = load("res://assets/sounds/pop.wav")
+	_sfx_pop.volume_db = -12.0
 	add_child(_sfx_pop)
 	_show_menu()
 

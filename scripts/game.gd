@@ -145,14 +145,17 @@ func _build_audio() -> void:
 
 	sfx_hit = AudioStreamPlayer.new()
 	sfx_hit.stream = load("res://assets/sounds/hit.wav")
+	sfx_hit.volume_db = -10.0
 	add_child(sfx_hit)
 
 	sfx_perfect = AudioStreamPlayer.new()
 	sfx_perfect.stream = load("res://assets/sounds/perfect.wav")
+	sfx_perfect.volume_db = -10.0
 	add_child(sfx_perfect)
 
 	sfx_miss = AudioStreamPlayer.new()
 	sfx_miss.stream = load("res://assets/sounds/miss.wav")
+	sfx_miss.volume_db = -10.0
 	add_child(sfx_miss)
 
 
@@ -314,7 +317,7 @@ func _show_overlay(win: bool) -> void:
 
 	var title := Label.new()
 	if win:
-		title.text = "BRAVO !\nTu maitrises la table de 4 !"
+		title.text = "BRAVO Astronaute !\nTable de 4 maitrisee !"
 	else:
 		title.text = "Oh non...\nLa fusee retombe !"
 	title.position = Vector2(0, 90)
