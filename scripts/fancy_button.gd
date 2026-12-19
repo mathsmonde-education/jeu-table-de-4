@@ -4,9 +4,11 @@ extends Button
 
 var base_color: Color = ThemeMM.ROSE
 var font_size := 40
+var glow := false
 
 var _sfx: AudioStreamPlayer
 var _gloss: TextureRect
+var _t := 0.0
 
 
 static func create(text: String, color: Color, pos: Vector2, size: Vector2, p_font_size := 40) -> FancyButton:
@@ -80,8 +82,12 @@ func _on_pressed() -> void:
 	tw.tween_property(self, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+func _process(delta: float) -> void:
+	if glow and is_inside_tree():
+		_t += delta
+		var k := 0.5 + 0.5 * sin(_t * 3.4)
+		modulate = Color(1.0 + 0.18 * k, 1.0 + 0.18 * k, 1.0 + 0.18 * k)
+
+
 func pulse_glow() -> void:
-	var tw := create_tween()
-	tw.set_loops()
-	tw.tween_property(self, "modulate", Color(1.18, 1.18, 1.18), 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "modulate", Color.WHITE, 0.9).set_trans(Tween.TRANS_SINE)
+	glow = true

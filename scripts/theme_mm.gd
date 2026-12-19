@@ -3,6 +3,7 @@ class_name ThemeMM
 
 const ROSE := Color("#f72585")
 const VIOLET := Color("#7209b7")
+const BLEU_FONCE := Color("#3a0ca3")
 const BLEU := Color("#4361ee")
 const CYAN := Color("#4cc9f0")
 const FOND := Color("#10021b")
@@ -11,7 +12,7 @@ const BLANC := Color("#f4fcfe")
 const VERT := Color("#2ddb8a")
 const ROUGE_VIE := Color("#ff4d6d")
 const ORANGE := Color("#ff9e40")
-const JAUNE := Color("#ffd166")
+const ORANGE_CLAIR := Color("#ffbe6b")
 
 const LANE_COLORS := [ROSE, VIOLET, BLEU, CYAN]
 
@@ -39,7 +40,7 @@ const DIFFICULTES := {
 		"good": 0.28,
 		"miss_after": 0.36,
 		"lives": 5,
-		"couleur": VERT,
+		"couleur": CYAN,
 	},
 	"normal": {
 		"libelle": "Normal",
@@ -57,6 +58,6 @@ const DIFFICULTES := {
 		"good": 0.12,
 		"miss_after": 0.14,
 		"lives": 2,
-		"couleur": ORANGE,
+		"couleur": ROSE,
 	},
 }
